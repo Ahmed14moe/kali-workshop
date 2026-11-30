@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دليل Kali Linux — ورشة الأمن السيبراني</title>
+<style>
+:root{
+  --bg:#0a0e14; --bg2:#0f141c; --panel:#121923; --panel2:#171f2b;
+  --line:#1e2836; --line2:#273244;
+  --txt:#e6edf3; --muted:#8b98a9; --dim:#5f6b7c;
+  --acc:#2dd4bf; --acc2:#22c55e; --accd:#0d9488;
+  --warn:#f59e0b; --danger:#ef4444; --info:#38bdf8; --purple:#a78bfa;
+  --mono:'Cascadia Code','Consolas','DejaVu Sans Mono','Courier New',monospace; --sans:'Segoe UI','Tahoma','Noto Sans Arabic','Geeza Pro',system-ui,sans-serif;
+  --radius:16px; --sh:0 10px 30px -12px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans); background:var(--bg); color:var(--txt);
+  line-height:1.7; -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(1200px 600px at 100% -10%,rgba(45,212,191,.08),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(34,197,94,.06),transparent 55%);
+  background-attachment:fixed;
+}
+a{color:inherit}
+::selection{background:rgba(45,212,191,.3)}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
+.sidebar{
+  position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+  background:linear-gradient(180deg,var(--bg2),var(--bg));
+  border-inline-start:1px solid var(--line);padding:24px 18px;
+}
+.main{padding:0;min-width:0}
+.content{max-width:1000px;margin:0 auto;padding:40px 34px 90px}
+
+/* Brand */
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accd),var(--acc2));box-shadow:0 8px 20px -6px rgba(45,212,191,.5);font-size:24px}
+.brand h1{font-size:19px;font-weight:800;letter-spacing:-.3px}
+.brand small{color:var(--muted);font-size:12px;font-weight:600}
+.author{margin:14px 0 22px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:12.5px;color:var(--muted)}
+.author b{color:var(--acc)}
+
+/* Nav */
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav-label{font-size:11px;color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:16px 10px 6px}
+.nav a{
+  display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:11px;
+  color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;
+  border:1px solid transparent;transition:.18s;cursor:pointer
+}
+.nav a .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--panel2);font-size:14px;flex:none}
+.nav a:hover{background:var(--panel);color:var(--txt)}
+.nav a.active{background:linear-gradient(135deg,rgba(45,212,191,.16),rgba(34,197,94,.06));color:var(--txt);border-color:rgba(45,212,191,.3)}
+.nav a.active .ic{background:linear-gradient(135deg,var(--accd),var(--acc2))}
+
+/* Topbar mobile */
+.topbar{display:none;position:sticky;top:0;z-index:40;background:rgba(10,14,20,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 16px;align-items:center;gap:12px}
+.menu-btn{background:var(--panel);border:1px solid var(--line2);color:var(--txt);width:42px;height:42px;border-radius:11px;font-size:20px;cursor:pointer}
+.topbar .t-title{font-weight:800;font-size:15px}
+.scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:45}
+
+/* Pages */
+.page{display:none;animation:fade .4s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Hero per page */
+.phead{margin-bottom:28px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.crumb{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--accd);background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.25);padding:5px 12px;border-radius:999px;margin-bottom:14px}
+.phead h2{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.3}
+.phead p{color:var(--muted);margin-top:8px;font-size:15px;max-width:70ch}
+
+/* Section titles */
+h3.sec{font-size:20px;font-weight:800;margin:34px 0 16px;display:flex;align-items:center;gap:10px}
+h3.sec::before{content:"";width:5px;height:22px;border-radius:3px;background:linear-gradient(var(--acc),var(--acc2))}
+h4.sub{font-size:16px;font-weight:700;margin:22px 0 10px;color:var(--txt)}
+
+/* Cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:18px;box-shadow:var(--sh)}
+.card.tight{padding:16px 18px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+p.lead{color:var(--muted);font-size:15px}
+
+/* Command block */
+.cmd{position:relative;background:#06090e;border:1px solid var(--line2);border-radius:12px;margin:12px 0;overflow:hidden}
+.cmd .bar{display:flex;align-items:center;gap:7px;padding:9px 14px;background:#0b1017;border-bottom:1px solid var(--line)}
+.dot{width:11px;height:11px;border-radius:50%}
+.dot.r{background:#ff5f56}.dot.y{background:#ffbd2e}.dot.g{background:#27c93f}
+.cmd .bar .label{margin-inline-start:auto;font-size:11.5px;color:var(--dim);font-weight:600;font-family:var(--mono)}
+.cmd .body{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.cmd code{font-family:var(--mono);font-size:14px;color:#7fffd4;direction:ltr;text-align:left;flex:1;overflow-x:auto;white-space:pre;padding-bottom:2px}
+.cmd code .pr{color:var(--dim);user-select:none}
+.copy{flex:none;background:var(--panel2);border:1px solid var(--line2);color:var(--muted);
+  padding:8px 14px;border-radius:9px;font-family:var(--sans);font-weight:700;font-size:12.5px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:6px}
+.copy:hover{border-color:var(--acc);color:var(--acc);background:rgba(45,212,191,.08)}
+.copy.done{background:var(--acc2);border-color:var(--acc2);color:#06240f}
+.cmd .desc{padding:0 16px 12px;color:var(--muted);font-size:13px}
+
+/* inline command (table-like list) */
+.cmdlist{display:flex;flex-direction:column;gap:10px}
+.cmdrow{display:flex;align-items:center;gap:14px;background:#06090e;border:1px solid var(--line2);border-radius:11px;padding:10px 12px 10px 14px}
+.cmdrow .c{font-family:var(--mono);font-size:13.5px;color:#7fffd4;direction:ltr;text-align:left;min-width:0;flex:none}
+.cmdrow .d{color:var(--muted);font-size:13px;flex:1;text-align:start}
+.cmdrow .copy{padding:6px 11px;font-size:12px}
+
+/* Steps */
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:14px}
+.step{display:flex;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;position:relative}
+.step .num{counter-increment:s;flex:none;width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--accd),var(--acc2));color:#04140b;display:grid;place-items:center;font-weight:800;font-size:17px}
+.step .num::before{content:counter(s)}
+.step .sc{flex:1;min-width:0}
+.step h5{font-size:16px;font-weight:700;margin-bottom:5px}
+.step p{color:var(--muted);font-size:14px}
+
+/* pills / tags */
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.tag.ok{color:var(--acc2);border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.08)}
+.tag.warn{color:var(--warn);border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.08)}
+.tag.info{color:var(--info);border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.08)}
+
+/* callouts */
+.note{border-radius:13px;padding:14px 16px;margin:16px 0;border:1px solid;display:flex;gap:12px;font-size:14px;align-items:flex-start}
+.note .ni{font-size:18px;flex:none;line-height:1.4}
+.note.tip{background:rgba(45,212,191,.07);border-color:rgba(45,212,191,.3)}
+.note.tip b{color:var(--acc)}
+.note.warn{background:rgba(245,158,11,.07);border-color:rgba(245,158,11,.3)}
+.note.warn b{color:var(--warn)}
+.note.danger{background:rgba(239,68,68,.07);border-color:rgba(239,68,68,.3)}
+.note.danger b{color:var(--danger)}
+
+/* spec/stat */
+.stat{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+.stat .v{font-size:28px;font-weight:800;color:var(--acc)}
+.stat .k{color:var(--muted);font-size:13px;margin-top:4px;font-weight:600}
+.stat .s{color:var(--dim);font-size:12px;margin-top:3px}
+
+/* feature list */
+.flist{list-style:none;display:flex;flex-direction:column;gap:10px}
+.flist li{display:flex;gap:11px;align-items:flex-start;font-size:14.5px}
+.flist li .b{color:var(--acc2);flex:none;font-weight:800}
+.flist.x li .b{color:var(--danger)}
+
+/* compare table */
+.tbl{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+.tbl th,.tbl td{padding:12px 14px;text-align:start;border-bottom:1px solid var(--line)}
+.tbl th{background:var(--panel2);font-weight:700;color:var(--txt);font-size:13px}
+.tbl td{color:var(--muted)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(255,255,255,.015)}
+
+/* OS cards */
+.os{border-radius:16px;padding:20px;border:1px solid var(--line);background:var(--panel)}
+.os.kali{border-color:rgba(45,212,191,.4);background:linear-gradient(160deg,rgba(45,212,191,.08),var(--panel))}
+.os .ribbon{font-size:11px;font-weight:800;color:var(--accd);background:rgba(45,212,191,.12);display:inline-block;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+.os h4{font-size:19px;margin-bottom:4px}
+.os .meta{color:var(--dim);font-size:12.5px;margin-bottom:12px}
+
+/* key hint */
+.kbd{font-family:var(--mono);font-size:12.5px;background:var(--panel2);border:1px solid var(--line2);border-bottom-width:2px;border-radius:7px;padding:3px 8px;color:var(--txt);direction:ltr;display:inline-block}
+
+/* progress / footer */
+.pfoot{margin-top:40px;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:11px;font-weight:700;font-size:14px;cursor:pointer;border:1px solid var(--line2);background:var(--panel);color:var(--txt);text-decoration:none;transition:.15s}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn.primary{background:linear-gradient(135deg,var(--accd),var(--acc2));border:none;color:#04140b}
+.btn.primary:hover{opacity:.92;color:#04140b}
+
+.sitefoot{text-align:center;color:var(--dim);font-size:12.5px;padding:24px;border-top:1px solid var(--line);margin-top:20px}
+.sitefoot b{color:var(--muted)}
+
+/* toast */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--acc2);color:#04140b;font-weight:800;padding:12px 22px;border-radius:12px;box-shadow:0 12px 30px -8px rgba(34,197,94,.6);z-index:100;transition:.35s;font-size:14px}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+/* responsive */
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .topbar{display:flex}
+  .sidebar{position:fixed;inset-inline-start:0;top:0;z-index:50;width:280px;transform:translateX(100%);transition:.3s;border-inline-start:none;border-inline-end:1px solid var(--line)}
+  .sidebar.open{transform:translateX(0)}
+  .scrim.show{display:block}
+  .content{padding:24px 18px 70px}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .phead h2{font-size:24px}
+  .cmdrow{flex-wrap:wrap}
+}
+@media(min-width:861px){.g4{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div id="toast">تم النسخ ✓</div>
+
+<div class="layout">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">🐉</div>
+      <div>
+        <h1>دليل Kali Linux</h1>
+        <small>ورشة الأمن السيبراني</small>
+      </div>
+    </div>
+    <div class="author">إعداد: <b>أحمد الراشدي</b> — @ahmedalrashdi0<br>فريق تعزيز الأمن الإلكتروني المدرسي</div>
+    <nav class="nav" id="nav">
+      <span class="nav-label">الأساسيات</span>
+      <a data-page="intro" class="active"><span class="ic">🏠</span> نظرة عامة</a>
+      <a data-page="virt"><span class="ic">💻</span> البيئات الافتراضية</a>
+      <a data-page="os"><span class="ic">🐧</span> أنظمة مفتوحة المصدر</a>
+      <span class="nav-label">التثبيت والإعداد</span>
+      <a data-page="install"><span class="ic">⚙️</span> تثبيت Kali Linux</a>
+      <a data-page="postinstall"><span class="ic">🚀</span> خطوات ما بعد التثبيت</a>
+      <span class="nav-label">الاستخدام</span>
+      <a data-page="commands"><span class="ic">⌨️</span> الأوامر الأساسية</a>
+      <a data-page="update"><span class="ic">🔄</span> التحديثات</a>
+      <a data-page="verify"><span class="ic">✅</span> التأكد من عمل كالي</a>
+      <a data-page="share"><span class="ic">📁</span> مشاركة الملفات</a>
+      <a data-page="trouble"><span class="ic">🛠️</span> حل المشاكل</a>
+    </nav>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <div class="topbar">
+      <button class="menu-btn" id="menuBtn">☰</button>
+      <span class="t-title" id="topTitle">نظرة عامة</span>
+    </div>
+    <div class="content" id="content">
+    <!-- ===================== INTRO ===================== -->
+<section class="page active" id="pg-intro">
+  <div class="phead">
+    <span class="crumb">⚡ ورشة تدريبية عملية 100%</span>
+    <h2>أدوات أساسية في الأمن السيبراني</h2>
+    <p>البيئات الافتراضية وأنظمة التشغيل مفتوحة المصدر — دليل متكامل لتثبيت Kali Linux وتشغيله واستخدامه خطوة بخطوة، مصمّم خصيصًا للطلبة والمبتدئين.</p>
+  </div>
+
+  <div class="grid g3" style="margin-bottom:8px">
+    <div class="stat"><div class="v">3 ساعات</div><div class="k">مدة الورشة</div></div>
+    <div class="stat"><div class="v">مبتدئ → متوسط</div><div class="k">المستوى</div></div>
+    <div class="stat"><div class="v">100%</div><div class="k">تطبيق عملي</div></div>
+  </div>
+
+  <h3 class="sec">محاور الدليل</h3>
+  <div class="grid g2">
+    <div class="card tight" data-goto="virt" style="cursor:pointer">
+      <div class="tag info">01</div>
+      <h4 class="sub">البيئات الافتراضية</h4>
+      <p class="lead">مفهوم البيئات الافتراضية وأنواعها وأشهر برامج المحاكاة.</p>
+    </div>
+    <div class="card tight" data-goto="os" style="cursor:pointer">
+      <div class="tag info">02</div>
+      <h4 class="sub">أنظمة التشغيل مفتوحة المصدر</h4>
+      <p class="lead">Debian و Kali Linux و Fedora ومميزات كل نظام.</p>
+    </div>
+    <div class="card tight" data-goto="install" style="cursor:pointer">
+      <div class="tag info">03</div>
+      <h4 class="sub">تثبيت Kali Linux</h4>
+      <p class="lead">المواصفات المطلوبة، إعدادات BIOS، وإعدادات VirtualBox.</p>
+    </div>
+    <div class="card tight" data-goto="commands" style="cursor:pointer">
+      <div class="tag info">04</div>
+      <h4 class="sub">التحديثات والأوامر الأساسية</h4>
+      <p class="lead">الأوامر الأساسية، تحديث النظام، وحل مشاكل الشبكة.</p>
+    </div>
+  </div>
+
+  <div class="note tip"><span class="ni">💡</span><div><b>كيف تستخدم هذا الدليل؟</b> تنقّل بين الصفحات من القائمة الجانبية. كل أمر بجانبه زر <b>نسخ</b> — اضغطه لنسخ الأمر مباشرة ولصقه داخل الـ Terminal في كالي.</div></div>
+
+  <div class="pfoot">
+    <span></span>
+    <a class="btn primary" data-goto="virt">نبدأ بالبيئات الافتراضية ←</a>
+  </div>
+</section>
+
+<!-- ===================== VIRT ===================== -->
+<section class="page" id="pg-virt">
+  <div class="phead">
+    <span class="crumb">المحور الأول</span>
+    <h2>البيئات الافتراضية</h2>
+    <p>التعرّف على مفهوم البيئات الافتراضية وأنواعها واستخداماتها قبل البدء بتثبيت أي نظام.</p>
+  </div>
+
+  <h3 class="sec">ما هي البيئة الافتراضية؟</h3>
+  <div class="card">
+    <p class="lead">بيئة افتراضية هي نظام محاكى يمكن تشغيله <b style="color:var(--txt)">داخل</b> نظام التشغيل الأساسي دون التأثير عليه. تسمح بتجربة أنظمة تشغيل متعددة، البرمجة، واختبار البرامج والتطبيقات بأمان تام.</p>
+  </div>
+
+  <h4 class="sub">كيف تعمل؟ (ثلاثة مكوّنات)</h4>
+  <div class="grid g3">
+    <div class="card tight"><div class="tag">Host</div><h4 class="sub">جهازك الحقيقي</h4><p class="lead">النظام الأساسي المثبّت على جهازك فعليًا.</p></div>
+    <div class="card tight"><div class="tag ok">Guest</div><h4 class="sub">كالي لينكس</h4><p class="lead">النظام الافتراضي المثبّت داخل الـ Host.</p></div>
+    <div class="card tight"><div class="tag info">الوسيط</div><h4 class="sub">VirtualBox</h4><p class="lead">البرنامج الذي يوزّع الموارد بين الأنظمة.</p></div>
+  </div>
+
+  <h3 class="sec">أنواع المحاكاة الافتراضية</h3>
+  <table class="tbl">
+    <tr><th>النوع</th><th>الوظيفة</th></tr>
+    <tr><td><b style="color:var(--txt)">Server Virtualization</b></td><td>تشغيل عدة خوادم افتراضية على خادم واحد.</td></tr>
+    <tr><td><b style="color:var(--txt)">Desktop Virtualization</b></td><td>فصل بيئة سطح المكتب عن الجهاز الفعلي.</td></tr>
+    <tr><td><b style="color:var(--txt)">OS-Level (Containers)</b></td><td>بيئات خفيفة مثل Docker و Kubernetes.</td></tr>
+    <tr><td><b style="color:var(--txt)">Network Virtualization</b></td><td>فصل وظائف الشبكة عن الأجهزة الفعلية.</td></tr>
+  </table>
+
+  <div class="note warn"><span class="ni">⚠️</span><div><b>أهم نقطة:</b> أي مشكلة تظهر في كالي غالبًا سببها إعدادات <b>VirtualBox</b> أو إعدادات <b>BIOS</b> — تذكّر هذه القاعدة.</div></div>
+
+  <h3 class="sec">أشهر برامج البيئات الافتراضية</h3>
+  <div class="grid g3">
+    <div class="os kali"><span class="ribbon">✅ موصى به</span><h4>VirtualBox</h4><div class="meta">Oracle VM</div><span class="tag ok">مجاني 100%</span></div>
+    <div class="os"><h4>VMware</h4><div class="meta">Workstation / Player</div><span class="tag">مجاني / مدفوع</span></div>
+    <div class="os"><h4>Hyper-V</h4><div class="meta">Microsoft</div><span class="tag">مجاني مع Windows</span></div>
+  </div>
+  <div class="note tip"><span class="ni">💡</span><div><b>نصيحة:</b> VirtualBox هو الخيار الأمثل للمبتدئين والمحترفين على حدٍّ سواء بسبب سهولته وكونه مجانيًا ومفتوح المصدر.</div></div>
+
+  <div class="pfoot"><a class="btn" data-goto="intro">→ العودة</a><a class="btn primary" data-goto="os">أنظمة مفتوحة المصدر ←</a></div>
+</section>
+
+<!-- ===================== OS ===================== -->
+<section class="page" id="pg-os">
+  <div class="phead">
+    <span class="crumb">المحور الثاني</span>
+    <h2>أنظمة التشغيل مفتوحة المصدر</h2>
+    <p>التعرّف على الأنظمة مفتوحة المصدر ومميزاتها، ولماذا يُبنى عليها عالم الأمن السيبراني.</p>
+  </div>
+
+  <h3 class="sec">ما هي الأنظمة مفتوحة المصدر؟</h3>
+  <div class="card">
+    <p class="lead">أنظمة تشغيل يمكن الاطلاع على كودها المصدري وتعديله. أي شخص يستطيع رؤية كيفية عمل النظام، وتعديله حسب احتياجاته، وإعادة توزيعه مجددًا.</p>
+    <div class="note tip" style="margin-bottom:0"><span class="ni">💬</span><div>«البرمجيات الحرة تعطيك الحرية في التعاون مع الآخرين، بينما البرمجيات المغلقة تمنعك من ذلك» — <b>ريتشارد ستالمان</b>، مؤسس حركة البرمجيات الحرة.</div></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="stat"><div class="v">96%</div><div class="k">من خوادم الويب عالميًا</div><div class="s">تعمل على أنظمة Linux مفتوحة المصدر</div></div>
+    <div class="stat"><div class="v">∞</div><div class="k">حرية التخصيص</div><div class="s">وصول كامل للكود المصدري</div></div>
+  </div>
+
+  <h3 class="sec">أشهر الأنظمة مفتوحة المصدر</h3>
+  <div class="grid g3">
+    <div class="os"><span class="ribbon">الأكثر استقرارًا</span><h4>Debian</h4><div class="meta">قاعدة لأنظمة أخرى</div>
+      <ul class="flist"><li><span class="b">›</span>مستقر جدًا وموثوق</li><li><span class="b">›</span>أمان عالٍ وتحديثات محافظة</li><li><span class="b">›</span>الاستخدام: الخوادم والأنظمة الحرجة</li></ul></div>
+    <div class="os kali"><span class="ribbon">🛡️ الأفضل للأمن</span><h4>Kali Linux</h4><div class="meta">مدعوم من Offensive Security</div>
+      <ul class="flist"><li><span class="b">›</span>أكثر من 600 أداة أمنية مثبّتة مسبقًا</li><li><span class="b">›</span>تحديثات مستمرة للأدوات</li><li><span class="b">›</span>الاستخدام: اختبار الاختراق والتدريب</li></ul></div>
+    <div class="os"><span class="ribbon">الأكثر تقدمًا</span><h4>Fedora</h4><div class="meta">مدعوم من Red Hat</div>
+      <ul class="flist"><li><span class="b">›</span>تحديثات متقدمة وسريعة</li><li><span class="b">›</span>أمان عالٍ بشكل افتراضي</li><li><span class="b">›</span>الاستخدام: المطورون والبيئات المتقدمة</li></ul></div>
+  </div>
+
+  <h3 class="sec">مميزات الأنظمة مفتوحة المصدر</h3>
+  <div class="grid g2">
+    <div class="card tight"><h4 class="sub">💰 مجانية ومفتوحة المصدر</h4><p class="lead">لا حاجة لدفع مقابل الترخيص — توفير 100% من تكاليف التراخيص.</p></div>
+    <div class="card tight"><h4 class="sub">🧩 قابلة للتخصيص</h4><p class="lead">إضافة أو إزالة ميزات، تغيير الواجهة، أو إنشاء توزيعة خاصة بك.</p></div>
+    <div class="card tight"><h4 class="sub">🌍 مجتمع ودعم واسع</h4><p class="lead">مستندات ودروس على Reddit و Stack Overflow ومنتديات متخصصة.</p></div>
+    <div class="card tight"><h4 class="sub">🔒 أمان واستقرار عالٍ</h4><p class="lead">الكود المرئي يسمح بمراجعة الأمان واكتشاف الثغرات وإصلاحها بسرعة.</p></div>
+  </div>
+
+  <div class="pfoot"><a class="btn" data-goto="virt">→ العودة</a><a class="btn primary" data-goto="install">تثبيت Kali Linux ←</a></div>
+</section>
+
+<!-- ===================== INSTALL ===================== -->
+<section class="page" id="pg-install">
+  <div class="phead">
+    <span class="crumb">المحور الثالث</span>
+    <h2>تثبيت Kali Linux</h2>
+    <p>خطوات التثبيت من البداية حتى التشغيل: المواصفات، روابط التحميل، إعدادات BIOS، وإعدادات VirtualBox.</p>
+  </div>
+
+  <h3 class="sec">المواصفات المطلوبة</h3>
+  <div class="grid g3">
+    <div class="stat"><div class="v">8 GB</div><div class="k">الذاكرة (RAM)</div><div class="s">يفضّل 16 GB للأداء الأمثل</div></div>
+    <div class="stat"><div class="v">8 أنوية</div><div class="k">المعالج (CPU)</div><div class="s">8 أنوية أو أكثر</div></div>
+    <div class="stat"><div class="v">+20 GB</div><div class="k">المساحة التخزينية</div><div class="s">يفضّل قرص SSD</div></div>
+  </div>
+  <div class="note tip"><span class="ni">💡</span><div>هذه المواصفات للحصول على أفضل أداء. يمكن تشغيل كالي بمواصفات أقل لكن الأداء قد يتأثر.</div></div>
+
+  <h3 class="sec">روابط التحميل</h3>
+  <div class="grid g2">
+    <div class="card tight"><h4 class="sub">VirtualBox — برنامج المحاكاة</h4>
+      <div class="cmdrow"><span class="c" style="flex:1">virtualbox.org/wiki/Downloads</span><button class="copy" data-cmd="https://www.virtualbox.org/wiki/Downloads">⧉ نسخ الرابط</button></div></div>
+    <div class="card tight"><h4 class="sub">Kali Linux — نسخة جاهزة لـ VirtualBox</h4>
+      <div class="cmdrow"><span class="c" style="flex:1;font-size:11.5px">kali-linux-2025.2-virtualbox-amd64.7z</span><button class="copy" data-cmd="https://cdimage.kali.org/kali-2025.2/kali-linux-2025.2-virtualbox-amd64.7z">⧉ نسخ الرابط</button></div></div>
+  </div>
+  <ul class="flist" style="margin-top:4px"><li><span class="b">✓</span>تأكد من توفّر 20GB مساحة خالية على الأقل.</li><li><span class="b">✓</span>استخدم SSD إن كان متاحًا للأداء الأفضل.</li><li><span class="b">✓</span>أغلق البرامج غير الضرورية أثناء التثبيت.</li></ul>
+
+  <h3 class="sec">⚠️ إعدادات BIOS — خطوة حاسمة</h3>
+  <div class="note danger"><span class="ni">⚠️</span><div><b>الأهم قبل كل شيء:</b> بدون تفعيل المحاكاة الافتراضية، لن يعمل VirtualBox بشكل صحيح أو سيعمل ببطء شديد.</div></div>
+  <div class="card">
+    <h4 class="sub">أولًا: الدخول إلى BIOS</h4>
+    <p class="lead">عند تشغيل الجهاز مباشرة اضغط المفتاح حسب نوع جهازك:</p>
+    <div class="grid g4" style="margin-top:12px">
+      <div class="stat"><div class="v" style="font-size:22px"><span class="kbd">F2</span></div><div class="k">Dell · Lenovo</div></div>
+      <div class="stat"><div class="v" style="font-size:22px"><span class="kbd">DEL</span></div><div class="k">ASUS · MSI</div></div>
+      <div class="stat"><div class="v" style="font-size:22px"><span class="kbd">ESC</span></div><div class="k">HP</div></div>
+      <div class="stat"><div class="v" style="font-size:22px"><span class="kbd">F10</span></div><div class="k">HP</div></div>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="num"></div><div class="sc"><h5>تفعيل المحاكاة الافتراضية</h5><p>ابحث عن <b style="color:var(--txt)">Intel Virtualization Technology (VT-x)</b> أو <b style="color:var(--txt)">AMD-V</b> واجعلها <span class="tag ok">Enabled ✅</span></p></div></div>
+    <div class="step"><div class="num"></div><div class="sc"><h5>تعطيل (إن وُجد)</h5><p><span class="tag warn">Hyper-V → Disabled ❌</span> &nbsp; <span class="tag warn">Secure Boot → Disabled ❌</span></p></div></div>
+    <div class="step"><div class="num"></div><div class="sc"><h5>حفظ الإعدادات</h5><p>اضغط <span class="kbd">F10</span> ← Save &amp; Exit</p></div></div>
+  </div>
+  <div class="note tip"><span class="ni">🔎</span><div>ابحث عن كلمة <b>Virtualization</b> أو <b>VT-x</b> في قسم <b>Advanced</b> أو <b>CPU Configuration</b> داخل BIOS.</div></div>
+
+  <h3 class="sec">إعدادات VirtualBox الأساسية</h3>
+  <table class="tbl">
+    <tr><th>القسم</th><th>الإعداد</th><th>القيمة الموصى بها</th></tr>
+    <tr><td>System → Motherboard</td><td>RAM</td><td>4096 MB (الأفضل 8192 MB)</td></tr>
+    <tr><td>System → Motherboard</td><td>Boot Order</td><td>Hard Disk أولًا</td></tr>
+    <tr><td>System → Processor</td><td>CPU</td><td>2–4 أنوية + PAE/NX ✅</td></tr>
+    <tr><td>Display</td><td>Video Memory</td><td>128 MB + Graphics: VMSVGA</td></tr>
+    <tr><td>Storage</td><td>القرص</td><td>تأكد أنه مربوط (النوع VMDK)</td></tr>
+  </table>
+
+  <h4 class="sub">الشبكة — مهم جدًا</h4>
+  <div class="grid g2">
+    <div class="os kali"><span class="ribbon">✅ موصى به للمبتدئين</span><h4>NAT</h4>
+      <ul class="flist"><li><span class="b">›</span>كالي يستخدم إنترنت جهازك</li><li><span class="b">›</span>آمن وسهل</li><li><span class="b">›</span>لا يظهر في الشبكة</li></ul></div>
+    <div class="os"><span class="ribbon">متقدم</span><h4>Bridged</h4>
+      <ul class="flist"><li><span class="b">›</span>كالي يصبح جهازًا مستقلًا</li><li><span class="b">›</span>يُستخدم في الاختبارات الواقعية</li><li><span class="b">›</span>IP من نفس الشبكة</li></ul></div>
+  </div>
+  <div class="note tip"><span class="ni">💡</span><div>ابدأ دائمًا بـ <b>NAT</b> للحصول على إنترنت آمن وسهل. يمكنك تغييره لاحقًا إلى <b>Bridged</b> عند الحاجة.</div></div>
+
+  <div class="pfoot"><a class="btn" data-goto="os">→ العودة</a><a class="btn primary" data-goto="postinstall">خطوات ما بعد التثبيت ←</a></div>
+</section>
+
+<!-- ===================== POST-INSTALL ===================== -->
+<section class="page" id="pg-postinstall">
+  <div class="phead">
+    <span class="crumb">🚀 الأهم للطلبة</span>
+    <h2>خطوات ما بعد التثبيت</h2>
+    <p>بعد أول تشغيل ناجح لكالي، نفّذ هذه الخطوات بالترتيب لتجهيز النظام بشكل احترافي وآمن. كل أمر قابل للنسخ مباشرة.</p>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="num"></div><div class="sc">
+      <h5>تسجيل الدخول لأول مرة</h5>
+      <p>بيانات الدخول الافتراضية: المستخدم <span class="kbd">kali</span> وكلمة المرور <span class="kbd">kali</span>.</p>
+    </div></div>
+    <div class="step"><div class="num"></div><div class="sc">
+      <h5>تغيير كلمة المرور فورًا 🔐</h5>
+      <p>لا تترك كلمة المرور الافتراضية — غيّرها مباشرة بعد أول دخول.</p>
+    </div></div>
+  </div>
+  <div class="cmd"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="label">kali@kali</span></div><div class="body"><code><span class="pr">$ </span>passwd</code><button class="copy" data-cmd="passwd">⧉ نسخ</button></div><div class="desc">يطلب منك كلمة المرور الحالية ثم الجديدة (مرتين).</div></div>
+
+  <div class="steps" style="margin-top:18px">
+    <div class="step"><div class="num"></div><div class="sc">
+      <h5>فتح الـ Terminal</h5>
+      <p>Terminal هو واجهة سطر الأوامر التي تتحكّم من خلالها بالنظام بالكامل. من القائمة: <b style="color:var(--txt)">Applications → Terminal</b>، أو الاختصار الأسرع: <span class="kbd">Ctrl + Alt + T</span></p>
+    </div></div>
+    <div class="step"><div class="num"></div><div class="sc">
+      <h5>تحديث النظام بالكامل</h5>
+      <p>أول ما تفعله بعد التثبيت هو تحديث قوائم الحزم والنظام (التفاصيل في صفحة «التحديثات»). الأمر الشامل:</p>
+    </div></div>
+  </div>
+  <div class="cmd"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="label">تحديث شامل</span></div><div class="body"><code><span class="pr">$ </span>sudo apt update &amp;&amp; sudo apt full-upgrade -y</code><button class="copy" data-cmd="sudo apt update && sudo apt full-upgrade -y">⧉ نسخ</button></div><div class="desc">يحدّث قائمة الحزم ثم يرقّي النظام بالكامل دفعة واحدة.</div></div>
+
+  <div class="steps" style="margin-top:18px">
+    <div class="step"><div class="num"></div><div class="sc">
+      <h5>تثبيت Guest Additions (مهم جدًا)</h5>
+      <p>يحسّن الأداء بشكل كبير: تكبير الشاشة تلقائيًا، النسخ واللصق والسحب بين النظامين. أنصح بتثبيته مباشرة بعد أول تشغيل (الخطوات الكاملة في صفحة «مشاركة الملفات»).</p>
+    </div></div>
+    <div class="step"><div class="num"></div><div class="sc">
+      <h5>التأكد من عمل النظام والإنترنت</h5>
+      <p>تحقّق أن كالي يعمل داخل VirtualBox وأن الشبكة سليمة (صفحة «التأكد من عمل كالي»).</p>
+    </div></div>
+  </div>
+
+  <div class="note tip"><span class="ni">🎉</span><div><b>تهانينا!</b> الآن لديك Kali Linux يعمل بنجاح. الخطوة التالية هي إتقان الأوامر الأساسية.</div></div>
+
+  <div class="pfoot"><a class="btn" data-goto="install">→ العودة</a><a class="btn primary" data-goto="commands">الأوامر الأساسية ←</a></div>
+</section>
+
+<!-- ===================== COMMANDS ===================== -->
+<section class="page" id="pg-commands">
+  <div class="phead">
+    <span class="crumb">المحور الرابع</span>
+    <h2>الأوامر الأساسية</h2>
+    <p>أهم أوامر Terminal مقسّمة حسب الوظيفة. اضغط <b>نسخ</b> بجانب أي أمر لاستخدامه مباشرة في كالي.</p>
+  </div>
+
+  <h3 class="sec">🧭 أوامر التنقّل</h3>
+  <div class="cmdlist">
+    <div class="cmdrow"><span class="c">pwd</span><span class="d">معرفة المسار الحالي</span><button class="copy" data-cmd="pwd">⧉ نسخ</button></div>
+    <div class="cmdrow"><span class="c">ls</span><span class="d">عرض الملفات والمجلدات</span><button class="copy" data-cmd="ls">⧉ نسخ</button></div>
+    <div class="cmdrow"><span class="c">cd</span><span class="d">الدخول إلى مجلد</span><button class="copy" data-cmd="cd">⧉ نسخ</button></div>
+    <div class="cmdrow"><span class="c">cd ..</span><span class="d">الرجوع للمجلد السابق</span><button class="copy" data-cmd="cd ..">⧉ نسخ</button></div>
+  </div>
+
+  <h3 class="sec">📂 إدارة الملفات</h3>
+  <div class="cmdlist">
+    <div class="cmdrow"><span class="c">mkdir test</span><span class="d">إنشاء مجلد</span><button class="copy" data-cmd="mkdir test">⧉ نسخ</button></div>
+    <div class="cmdrow"><span class="c">touch file.txt</span><span class="d">إنشاء ملف</span><button class="copy" data-cmd="touch file.txt">⧉ نسخ</button></div>
+    <div class="cmdrow"><span class="c">rm file.txt</span><span class="d">حذف ملف</span><button class="copy" data-cmd="rm file.txt">⧉ نسخ</button></div>
+    <div class="cmdrow"><span class="c">cp / mv</span><span class="d">نسخ / نقل ملف</span><button class="copy" data-cmd="cp">⧉ نسخ</button></div>
+  </div>
+
+  <h3 class="sec">ℹ️ معلومات النظام</h3>
+  <div class="cmdlist">
+    <div class="cmdrow"><span class="c">whoami</span><span class="d">اسم المستخدم الحالي</span><button class="copy" data-cmd="whoami">⧉ نسخ</button></div>
+    <div class="cmdrow"><span class="c">uname -a</span><span class="d">معلومات النظام والنواة</span><button class="copy" data-cmd="uname -a">⧉ نسخ</button></div>
+    <div class="cmdrow"><span class="c">neofetch</span><span class="d">عرض معلومات النظام بشكل جميل</span><button class="copy" data-cmd="neofetch">⧉ نسخ</button></div>
+    <div class="cmdrow"><span class="c">clear</span><span class="d">مسح الشاشة</span><button class="copy" data-cmd="clear">⧉ نسخ</button></div>
+  </div>
+
+  <h3 class="sec">🌐 الشبكة</h3>
+  <div class="cmdlist">
+    <div class="cmdrow"><span class="c">ip a</span><span class="d">عرض عنوان الـ IP</span><button class="copy" data-cmd="ip a">⧉ نسخ</button></div>
+    <div class="cmdrow"><span class="c">ping google.com</span><span class="d">اختبار الاتصال بالإنترنت</span><button class="copy" data-cmd="ping google.com">⧉ نسخ</button></div>
+    <div class="cmdrow"><span class="c">ifconfig</span><span class="d">معلومات الشبكة</span><button class="copy" data-cmd="ifconfig">⧉ نسخ</button></div>
+  </div>
+
+  <div class="note tip"><span class="ni">⌨️</span><div><b>نصيحة احترافية:</b> اكتب بداية الأمر ثم اضغط <span class="kbd">Tab</span> للإكمال التلقائي، واضغط <span class="kbd">↑</span> لاستعراض الأوامر السابقة.</div></div>
+
+  <div class="pfoot"><a class="btn" data-goto="postinstall">→ العودة</a><a class="btn primary" data-goto="update">التحديثات ←</a></div>
+</section>
+
+<!-- ===================== UPDATE ===================== -->
+<section class="page" id="pg-update">
+  <div class="phead">
+    <span class="crumb">الصيانة الدورية</span>
+    <h2>تحديث Kali Linux — التسلسل الصحيح</h2>
+    <p>كالي يعتمد على مستودعات (Repositories) يجلب منها أحدث الأدوات والتحديثات. اتبع الترتيب التالي.</p>
+  </div>
+
+  <h3 class="sec">الخطوة صفر: التأكد من المستودعات</h3>
+  <div class="cmd"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="label">فحص المستودعات</span></div><div class="body"><code><span class="pr">$ </span>cat /etc/apt/sources.list</code><button class="copy" data-cmd="cat /etc/apt/sources.list">⧉ نسخ</button></div><div class="desc">يجب أن يحتوي على السطر: <code style="color:var(--acc);direction:ltr">deb http://http.kali.org/kali kali-rolling main contrib non-free</code></div></div>
+
+  <h3 class="sec">التسلسل الصحيح للتحديث</h3>
+  <div class="steps">
+    <div class="step"><div class="num"></div><div class="sc"><h5>تحديث قائمة الحزم</h5><p>يحدّث قائمة البرامج فقط (لا ينزّل تحديثات بعد).</p>
+      <div class="cmd" style="margin-bottom:0"><div class="body"><code><span class="pr">$ </span>sudo apt update</code><button class="copy" data-cmd="sudo apt update">⧉ نسخ</button></div></div></div></div>
+    <div class="step"><div class="num"></div><div class="sc"><h5>تحديث البرامج الموجودة</h5><p>يرقّي الحزم المثبّتة إلى أحدث إصدار.</p>
+      <div class="cmd" style="margin-bottom:0"><div class="body"><code><span class="pr">$ </span>sudo apt upgrade -y</code><button class="copy" data-cmd="sudo apt upgrade -y">⧉ نسخ</button></div></div></div></div>
+    <div class="step"><div class="num"></div><div class="sc"><h5>تحديث شامل مهم</h5><p>يحدّث النظام بالكامل + النواة (Kernel).</p>
+      <div class="cmd" style="margin-bottom:0"><div class="body"><code><span class="pr">$ </span>sudo apt full-upgrade -y</code><button class="copy" data-cmd="sudo apt full-upgrade -y">⧉ نسخ</button></div></div></div></div>
+    <div class="step"><div class="num"></div><div class="sc"><h5>تنظيف النظام</h5><p>يزيل الحزم غير المستخدمة لتوفير المساحة.</p>
+      <div class="cmd" style="margin-bottom:0"><div class="body"><code><span class="pr">$ </span>sudo apt autoremove -y</code><button class="copy" data-cmd="sudo apt autoremove -y">⧉ نسخ</button></div></div></div></div>
+  </div>
+
+  <h3 class="sec">⚡ الاختصار: كل الأوامر دفعة واحدة</h3>
+  <div class="cmd"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="label">تحديث كامل بأمر واحد</span></div><div class="body"><code><span class="pr">$ </span>sudo apt update &amp;&amp; sudo apt upgrade -y &amp;&amp; sudo apt full-upgrade -y &amp;&amp; sudo apt autoremove -y</code><button class="copy" data-cmd="sudo apt update && sudo apt upgrade -y && sudo apt full-upgrade -y && sudo apt autoremove -y">⧉ نسخ</button></div></div>
+
+  <div class="note danger"><span class="ni">⚠️</span><div><b>تحذير مهم:</b> قد يأخذ التحديث وقتًا حسب سرعة الإنترنت — <b>لا تغلق الجهاز أثناء التحديث!</b> وفي حال ظهور سؤال اختر <b>Yes</b> أو <b>Keep default</b>.</div></div>
+
+  <div class="pfoot"><a class="btn" data-goto="commands">→ العودة</a><a class="btn primary" data-goto="verify">التأكد من عمل كالي ←</a></div>
+</section>
+
+<!-- ===================== VERIFY ===================== -->
+<section class="page" id="pg-verify">
+  <div class="phead">
+    <span class="crumb">✅ التحقق</span>
+    <h2>التأكد من عمل كالي داخل النظام</h2>
+    <p>بعد التثبيت والتحديث، تحقّق خطوة بخطوة أن كالي يعمل بشكل سليم داخل VirtualBox: النظام، الشبكة، الموارد، والأدوات.</p>
+  </div>
+
+  <h3 class="sec">1) التأكد من هوية النظام والنواة</h3>
+  <div class="cmdlist">
+    <div class="cmdrow"><span class="c">whoami</span><span class="d">يجب أن يُظهر اسم المستخدم (kali)</span><button class="copy" data-cmd="whoami">⧉ نسخ</button></div>
+    <div class="cmdrow"><span class="c">uname -a</span><span class="d">يعرض إصدار النواة ونوع النظام</span><button class="copy" data-cmd="uname -a">⧉ نسخ</button></div>
+    <div class="cmdrow"><span class="c">neofetch</span><span class="d">عرض شامل وجميل لمعلومات النظام</span><button class="copy" data-cmd="neofetch">⧉ نسخ</button></div>
+  </div>
+  <div class="cmd"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="label">تثبيت neofetch إن لم يكن موجودًا</span></div><div class="body"><code><span class="pr">$ </span>sudo apt install neofetch -y</code><button class="copy" data-cmd="sudo apt install neofetch -y">⧉ نسخ</button></div></div>
+
+  <h3 class="sec">2) التأكد من عمل الإنترنت</h3>
+  <div class="cmd"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="label">اختبار الاتصال</span></div><div class="body"><code><span class="pr">$ </span>ping 8.8.8.8</code><button class="copy" data-cmd="ping 8.8.8.8">⧉ نسخ</button></div><div class="desc">إذا ظهرت ردود (reply) ← <span class="tag ok">الإنترنت يعمل ✅</span> &nbsp; وإذا فشل ← <span class="tag warn">المشكلة من الشبكة ❌</span> (راجع صفحة حل المشاكل). أوقف الاختبار بـ <span class="kbd">Ctrl + C</span></div></div>
+
+  <h3 class="sec">3) التأكد من وجود عنوان IP</h3>
+  <div class="cmd"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="label">فحص الشبكة</span></div><div class="body"><code><span class="pr">$ </span>ip a</code><button class="copy" data-cmd="ip a">⧉ نسخ</button></div><div class="desc">إذا وُجد عنوان IP ← الشبكة سليمة. إذا لم يوجد IP ← المشكلة من إعدادات VirtualBox.</div></div>
+
+  <h3 class="sec">4) التأكد من الموارد (الذاكرة والقرص)</h3>
+  <div class="cmdlist">
+    <div class="cmdrow"><span class="c">free -h</span><span class="d">عرض الذاكرة (RAM) بشكل مقروء — الأسهل والموصى به</span><button class="copy" data-cmd="free -h">⧉ نسخ</button></div>
+    <div class="cmdrow"><span class="c">df -h</span><span class="d">عرض استخدام القرص والمساحة المتاحة</span><button class="copy" data-cmd="df -h">⧉ نسخ</button></div>
+    <div class="cmdrow"><span class="c">htop</span><span class="d">واجهة تفاعلية لمراقبة الموارد الحيّة</span><button class="copy" data-cmd="htop">⧉ نسخ</button></div>
+    <div class="cmdrow"><span class="c">cat /proc/meminfo</span><span class="d">تفاصيل كاملة عن الذاكرة</span><button class="copy" data-cmd="cat /proc/meminfo">⧉ نسخ</button></div>
+  </div>
+
+  <h3 class="sec">5) التأكد من تكامل كالي مع VirtualBox</h3>
+  <div class="cmdlist">
+    <div class="cmdrow"><span class="c">lsusb</span><span class="d">يتأكد من قراءة أجهزة USB (بعد تفعيل USB في الإعدادات)</span><button class="copy" data-cmd="lsusb">⧉ نسخ</button></div>
+    <div class="cmdrow"><span class="c">lsmod | grep vbox</span><span class="d">يتأكد من تحميل وحدات Guest Additions</span><button class="copy" data-cmd="lsmod | grep vbox">⧉ نسخ</button></div>
+  </div>
+
+  <div class="note tip"><span class="ni">✅</span><div><b>قائمة تحقّق سريعة:</b> ظهر اسم المستخدم ✓ — نجح ping ✓ — يوجد IP ✓ — الذاكرة والقرص ظاهران ✓ — إذًا كالي يعمل بشكل سليم داخل النظام.</div></div>
+
+  <div class="pfoot"><a class="btn" data-goto="update">→ العودة</a><a class="btn primary" data-goto="share">مشاركة الملفات ←</a></div>
+</section>
+
+<!-- ===================== SHARE ===================== -->
+<section class="page" id="pg-share">
+  <div class="phead">
+    <span class="crumb">📁 إعدادات متقدمة</span>
+    <h2>آلية مشاركة الملفات</h2>
+    <p>كيف تنقل الملفات بين جهازك الحقيقي (Host) وكالي (Guest)؟ عبر المجلدات المشتركة و Guest Additions و USB.</p>
+  </div>
+
+  <div class="note tip"><span class="ni">⭐</span><div><b>قبل البدء:</b> تثبيت <b>Guest Additions</b> ضروري لعمل المشاركة والنسخ واللصق بسلاسة. ثبّته أولًا من القسم بالأسفل.</div></div>
+
+  <h3 class="sec">أولًا: تثبيت Guest Additions</h3>
+  <div class="card tight"><h4 class="sub">الفوائد</h4>
+    <ul class="flist"><li><span class="b">✓</span>تكبير الشاشة تلقائيًا</li><li><span class="b">✓</span>نسخ/لصق بين النظامين</li><li><span class="b">✓</span>سحب وإفلات الملفات</li><li><span class="b">✓</span>أداء أفضل للفأرة</li></ul>
+  </div>
+  <p class="lead" style="margin:6px 0 2px">نفّذ الأوامر بالترتيب (بعد إدراج قرص Guest Additions من قائمة VirtualBox: Devices → Insert Guest Additions CD):</p>
+  <div class="cmd"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="label">1 — تجهيز الاعتماديات</span></div><div class="body"><code><span class="pr">$ </span>sudo apt install build-essential dkms linux-headers-$(uname -r)</code><button class="copy" data-cmd="sudo apt install build-essential dkms linux-headers-$(uname -r)">⧉ نسخ</button></div></div>
+  <div class="cmd"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="label">2 — إنشاء نقطة الوصل</span></div><div class="body"><code><span class="pr">$ </span>sudo mkdir /media/cdrom</code><button class="copy" data-cmd="sudo mkdir /media/cdrom">⧉ نسخ</button></div></div>
+  <div class="cmd"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="label">3 — ربط القرص</span></div><div class="body"><code><span class="pr">$ </span>sudo mount /dev/cdrom /media/cdrom</code><button class="copy" data-cmd="sudo mount /dev/cdrom /media/cdrom">⧉ نسخ</button></div></div>
+  <div class="cmd"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="label">4 — تشغيل المثبّت</span></div><div class="body"><code><span class="pr">$ </span>sudo sh /media/cdrom/VBoxLinuxAdditions.run</code><button class="copy" data-cmd="sudo sh /media/cdrom/VBoxLinuxAdditions.run">⧉ نسخ</button></div><div class="desc">بعد الانتهاء، أعد تشغيل كالي لتفعيل المزايا.</div></div>
+
+  <h3 class="sec">ثانيًا: مشاركة مجلد (Shared Folder)</h3>
+  <div class="steps">
+    <div class="step"><div class="num"></div><div class="sc"><h5>من إعدادات VirtualBox</h5><p>افتح <b style="color:var(--txt)">Settings → Shared Folders</b> ثم اضغط <b>Add Folder</b>.</p></div></div>
+    <div class="step"><div class="num"></div><div class="sc"><h5>اختيار المجلد</h5><p>حدّد المجلد من جهازك الحقيقي، وفعّل <b>Auto-mount</b> إن رغبت.</p></div></div>
+    <div class="step"><div class="num"></div><div class="sc"><h5>الوصول إليه داخل كالي</h5><p>اربط المجلد المشترك بمسار داخل كالي عبر الأمر التالي:</p>
+      <div class="cmd" style="margin-bottom:0"><div class="body"><code><span class="pr">$ </span>sudo mount -t vboxsf shared /mnt</code><button class="copy" data-cmd="sudo mount -t vboxsf shared /mnt">⧉ نسخ</button></div></div>
+      <p style="margin-top:8px;font-size:12.5px">استبدل <code style="color:var(--acc)">shared</code> باسم المجلد المشترك الذي حدّدته، وسيظهر محتواه داخل <code style="color:var(--acc)">/mnt</code>.</p></div></div>
+  </div>
+
+  <h3 class="sec">ثالثًا: مشاركة USB</h3>
+  <div class="steps">
+    <div class="step"><div class="num"></div><div class="sc"><h5>تثبيت Extension Pack</h5><p>ثبّت VirtualBox Extension Pack لدعم USB 2.0/3.0.</p></div></div>
+    <div class="step"><div class="num"></div><div class="sc"><h5>من الإعدادات</h5><p><b style="color:var(--txt)">Settings → USB</b> ← اختر USB 2.0 أو 3.0 ← أضف جهاز USB من علامة <b>+</b>.</p></div></div>
+    <div class="step"><div class="num"></div><div class="sc"><h5>التحقق داخل كالي</h5><p>تأكد أن الجهاز ظهر:</p>
+      <div class="cmd" style="margin-bottom:0"><div class="body"><code><span class="pr">$ </span>lsusb</code><button class="copy" data-cmd="lsusb">⧉ نسخ</button></div></div></div></div>
+  </div>
+
+  <div class="pfoot"><a class="btn" data-goto="verify">→ العودة</a><a class="btn primary" data-goto="trouble">حل المشاكل ←</a></div>
+</section>
+
+<!-- ===================== TROUBLE ===================== -->
+<section class="page" id="pg-trouble">
+  <div class="phead">
+    <span class="crumb">🛠️ الدعم</span>
+    <h2>حل المشاكل الشائعة</h2>
+    <p>أكثر المشاكل تكرارًا عند الطلبة وحلولها السريعة — مشاكل الشبكة ومشاكل VirtualBox.</p>
+  </div>
+
+  <h3 class="sec">مشاكل الشبكة</h3>
+  <div class="card tight"><h4 class="sub">🔴 المشكلة 1: لا يوجد إنترنت</h4><p class="lead">أعد طلب عنوان IP من الخادم:</p>
+    <div class="cmd" style="margin-bottom:0"><div class="body"><code><span class="pr">$ </span>sudo dhclient</code><button class="copy" data-cmd="sudo dhclient">⧉ نسخ</button></div></div></div>
+  <div class="card tight"><h4 class="sub">🔴 المشكلة 2: لا يوجد IP</h4><p class="lead">تحقّق أولًا، وإذا لم يظهر IP فالمشكلة من إعدادات VirtualBox (تأكد أن الشبكة NAT):</p>
+    <div class="cmd" style="margin-bottom:0"><div class="body"><code><span class="pr">$ </span>ip a</code><button class="copy" data-cmd="ip a">⧉ نسخ</button></div></div></div>
+  <div class="card tight"><h4 class="sub">🔴 المشكلة 3: DNS لا يعمل</h4><p class="lead">افتح الملف وأضف سطر خادم DNS:</p>
+    <div class="cmd"><div class="body"><code><span class="pr">$ </span>sudo nano /etc/resolv.conf</code><button class="copy" data-cmd="sudo nano /etc/resolv.conf">⧉ نسخ</button></div></div>
+    <p class="lead">أضف السطر التالي ثم احفظ بـ <span class="kbd">Ctrl+O</span> واخرج بـ <span class="kbd">Ctrl+X</span>:</p>
+    <div class="cmd" style="margin-bottom:0"><div class="body"><code>nameserver 8.8.8.8</code><button class="copy" data-cmd="nameserver 8.8.8.8">⧉ نسخ</button></div></div></div>
+  <div class="note tip"><span class="ni">💡</span><div>تأكد دائمًا من إعدادات الشبكة في VirtualBox (<b>NAT</b>) قبل البحث عن حلول أخرى.</div></div>
+
+  <h3 class="sec">مشاكل VirtualBox</h3>
+  <table class="tbl">
+    <tr><th>المشكلة</th><th>الحل</th></tr>
+    <tr><td><b style="color:var(--txt)">الشاشة سوداء</b></td><td>تغيير Graphics Controller إلى <b>VMSVGA</b> من إعدادات Display.</td></tr>
+    <tr><td><b style="color:var(--txt)">بطء شديد</b></td><td>زيادة <b>RAM</b> و <b>CPU</b> المخصصة، والتأكد من تفعيل VT-x في BIOS.</td></tr>
+    <tr><td><b style="color:var(--txt)">كالي لا يقلع</b></td><td>إعادة استيراد النسخة (Re-import) من الملف الأصلي.</td></tr>
+  </table>
+
+  <div class="note warn"><span class="ni">🧭</span><div><b>القاعدة الذهبية:</b> أي مشكلة في كالي غالبًا سببها إعدادات <b>VirtualBox</b> أو إعدادات <b>BIOS</b> — ابدأ منهما دائمًا.</div></div>
+
+  <div class="sitefoot" style="border:none;margin-top:30px">
+    بالتوفيق لكم دائمًا يا مبدعون! 🎓<br>
+    <b>فريق تعزيز الأمن الإلكتروني المدرسي</b> — إعداد: أحمد الراشدي @ahmedalrashdi0
+  </div>
+  <div class="pfoot"><a class="btn" data-goto="share">→ العودة</a><a class="btn primary" data-goto="intro">↑ العودة للبداية</a></div>
+</section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+// ===== Navigation =====
+const pages = {};
+document.querySelectorAll('.page').forEach(p=>pages[p.id]=p);
+const navLinks = document.querySelectorAll('#nav a');
+const topTitle = document.getElementById('topTitle');
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg=document.getElementById('pg-'+id); if(pg)pg.classList.add('active');
+  navLinks.forEach(a=>a.classList.toggle('active',a.dataset.page===id));
+  const link=[...navLinks].find(a=>a.dataset.page===id);
+  if(link)topTitle.textContent=link.textContent.trim();
+  window.scrollTo({top:0,behavior:'smooth'});
+  closeNav();
+  history.replaceState(null,'','#'+id);
+}
+navLinks.forEach(a=>a.addEventListener('click',()=>go(a.dataset.page)));
+document.addEventListener('click',e=>{const n=e.target.closest('[data-goto]');if(n){e.preventDefault();go(n.dataset.goto);}});
+
+// ===== Mobile nav =====
+const sb=document.getElementById('sidebar'),scrim=document.getElementById('scrim');
+function closeNav(){sb.classList.remove('open');scrim.classList.remove('show')}
+document.getElementById('menuBtn').addEventListener('click',()=>{sb.classList.add('open');scrim.classList.add('show')});
+scrim.addEventListener('click',closeNav);
+
+// ===== Copy to clipboard =====
+const toast=document.getElementById('toast');let toastT;
+function showToast(){toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),1500)}
+function copyCmd(btn,text){
+  const t=decodeURIComponent(text);
+  const done=()=>{btn.classList.add('done');const o=btn.innerHTML;btn.innerHTML='تم ✓';showToast();setTimeout(()=>{btn.classList.remove('done');btn.innerHTML=o},1400)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(()=>fallback(t,done))}
+  else fallback(t,done);
+}
+function fallback(t,cb){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity=0;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta);cb&&cb()}
+document.addEventListener('click',e=>{const b=e.target.closest('.copy');if(b&&b.dataset.cmd)copyCmd(b,b.dataset.cmd)});
+
+// init from hash
+const start=location.hash.replace('#','');
+if(start&&document.getElementById('pg-'+start))go(start);
+</script>
+</body>
+</html>
